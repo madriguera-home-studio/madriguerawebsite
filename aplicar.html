@@ -106,7 +106,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 </style>
 
 </head>
-<body>
+<body data-pagina="aplicar">
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PNW7N7XT"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -115,7 +115,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="top">
     <span class="eyebrow">Aplicación</span>
     <h1>Mezcla tu canción por <span>$200 pesos</span></h1>
-    <p class="sub">Son 5 pasos cortos. Te contacto por WhatsApp en máximo 24 horas.</p>
+    <p class="sub">Te toma menos de 2 minutos. Te contacto por WhatsApp en máximo 24 horas.</p>
   </div>
 
   <form class="card" id="form" novalidate>
@@ -124,7 +124,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="body">
       <!-- Paso 1 -->
       <section class="step on" data-paso="1">
-        <div class="paso-num">Paso 1 de 5</div>
+        <div class="paso-num">Paso 1</div>
         <p class="q">Tus datos de contacto</p>
         <div class="field">
           <label class="lbl" for="nombre">Nombre y apellido <span class="req">*</span></label>
@@ -165,7 +165,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
       <!-- Paso 2 -->
       <section class="step" data-paso="2">
-        <div class="paso-num">Paso 2 de 5</div>
+        <div class="paso-num">Paso 2</div>
         <p class="q" id="q-genero">¿Qué género es tu proyecto? <span class="req">*</span></p>
         <div class="opts" role="radiogroup" aria-labelledby="q-genero" data-campo="genero">
           <button type="button" class="opt" role="radio" aria-checked="false" data-v="Pop"><span class="dot"></span>Pop</button>
@@ -181,7 +181,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
       <!-- Paso 3 -->
       <section class="step" data-paso="3">
-        <div class="paso-num">Paso 3 de 5</div>
+        <div class="paso-num">Paso 3</div>
         <p class="q" id="q-grabacion">¿Cómo grabaste tus pistas? <span class="req">*</span></p>
         <div class="opts" role="radiogroup" aria-labelledby="q-grabacion" data-campo="grabacion">
           <button type="button" class="opt" role="radio" aria-checked="false" data-v="Estudio o home studio"><span class="dot"></span>Grabé en un estudio profesional o home studio</button>
@@ -195,7 +195,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
       <!-- Paso 4 -->
       <section class="step" data-paso="4">
-        <div class="paso-num">Paso 4 de 5</div>
+        <div class="paso-num">Paso 4</div>
         <p class="q" id="q-plataformas">¿Planeas subir esta canción a plataformas digitales (Spotify, Apple Music, etc.)? <span class="req">*</span></p>
         <div class="opts dos" role="radiogroup" aria-labelledby="q-plataformas" data-campo="plataformas">
           <button type="button" class="opt" role="radio" aria-checked="false" data-v="Si"><span class="dot"></span>Sí</button>
@@ -206,7 +206,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
       <!-- Paso 5 -->
       <section class="step" data-paso="5">
-        <div class="paso-num">Paso 5 de 5</div>
+        <div class="paso-num">Paso 5</div>
         <div class="field">
           <label class="q" for="demo" style="display:block">Comparte el enlace para escuchar tu canción (Google Drive, WeTransfer, etc.) <span class="req">*</span></label>
           <input type="url" id="demo" inputmode="url" placeholder="https://drive.google.com/..." maxlength="1000" autocomplete="off">
@@ -268,6 +268,26 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     var primero = document.querySelector('.step.on input, .step.on .opt');
     if (primero && n > 1) primero.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    // Seguimiento: en que paso va (el paso 1 ya cuenta como visita a la pagina)
+    if (n > 1 && window.mhsEvento) window.mhsEvento('paso_formulario', 'aplicar', { paso: n });
+  }
+
+  // Paso 1 terminado: se guardan nombre, correo y telefono aunque no termine el formulario.
+  // Si falla, no pasa nada: la persona sigue normal y al final se guarda todo.
+  function guardarPaso1(){
+    try {
+      fetch(SUPABASE_URL + '/rest/v1/rpc/guardar_datos_contacto', {
+        method: 'POST', keepalive: true,
+        headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY },
+        body: JSON.stringify({ datos: {
+          nombre: $('nombre').value.trim().replace(/\s+/g, ' '),
+          email: $('email').value.trim(),
+          telefono: $('lada').value + ' ' + $('telefono').value.trim(),
+          visitante: window.mhsVisitante ? window.mhsVisitante() : null,
+          utm: leerUtm()
+        } })
+      }).catch(function(){});
+    } catch (err) {}
   }
 
   // Opciones tipo boton
@@ -323,6 +343,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   form.addEventListener('submit', function(e){
     e.preventDefault();
     if (!validar(paso)) return;
+    if (paso === 1) guardarPaso1();
     if (paso < TOTAL) { mostrar(paso + 1); return; }
     enviar();
   });
@@ -345,7 +366,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       plataformas: datos.plataformas,
       distribuidora: datos.distribuidora,
       demo_url: $('demo').value.trim(),
-      utm: leerUtm()
+      utm: leerUtm(),
+      visitante: window.mhsVisitante ? window.mhsVisitante() : null
     };
 
     fetch(SUPABASE_URL + '/rest/v1/rpc/enviar_aplicacion', {
@@ -389,5 +411,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   } catch (e) {}
 })();
 </script>
+<script src="seguimiento.js"></script>
 </body>
 </html>

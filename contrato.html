@@ -62,7 +62,7 @@
   }
 </style>
 </head>
-<body>
+<body data-pagina="contrato">
 <main class="page">
   <div class="top">
     <div class="marca">Madriguera Home Studio</div>
@@ -106,6 +106,8 @@
       document.getElementById('titulo').textContent = c.titulo;
       document.title = c.titulo + ' - Madriguera Home Studio';
       if (c.estado === 'Firmado') pintarFirmado(c); else pintarParaFirmar(c);
+      // Seguimiento: que abrio su contrato (el link dice de quien es)
+      if (window.mhsEvento) window.mhsEvento('contrato_abierto', 'contrato', { token: token, firmado: c.estado === 'Firmado' });
     }).catch(function(){ mensaje('No se pudo cargar el contrato. Revisa tu conexión y vuelve a abrir el link.'); });
   }
 
@@ -185,5 +187,6 @@
   cargar();
 })();
 </script>
+<script src="seguimiento.js"></script>
 </body>
 </html>
